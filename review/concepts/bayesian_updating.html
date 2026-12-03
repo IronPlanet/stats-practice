@@ -127,6 +127,7 @@ expanded form you will actually compute:</p>
 <b>B.</b> false-positive term &nbsp;P(B|¬A)·P(¬A) &nbsp;→&nbsp;
 <b>C.</b> evidence &nbsp;P(B) = A + B &nbsp;→&nbsp;
 <b>D.</b> posterior = A ÷ C.</div>
+<p class="fitnote">Every symbol defined, the 3-line derivation, odds form, limiting cases and the k-hypothesis version: <a href="#terms">📐 The mathematics, term by term ↓</a></p>
 
 <h3>Worked example 1 — the bioreactor screen</h3>
 <p>A rapid assay checks a bioreactor batch for bacterial contamination. Contamination is rare;
@@ -263,10 +264,178 @@ D: <span class="ans">0.7069</span>. Two weak signals, combined correctly, become
 argue for or against in three sentences.</p>
 </div>
 
+<h2 id="terms">📐 The mathematics, term by term</h2>
+<p>This section explains what every symbol in Bayes' Theorem means, where each one comes from, and the
+rules it has to follow. The bioreactor numbers (prior 0.02, sensitivity 0.95, false-positive rate 0.04)
+are used as the running check.</p>
+
+<h3>M1 · The building blocks: events and notation</h3>
+<table>
+<tr><th>symbol</th><th>read it aloud as</th><th>meaning</th></tr>
+<tr><td><b>A</b></td><td>&ldquo;A&rdquo;</td><td>The <b>hypothesis</b>: a statement about the world that is either true or false, but you can't see it directly (the batch <em>is</em> contaminated; the project <em>will</em> succeed).</td></tr>
+<tr><td><b>¬A</b></td><td>&ldquo;not A&rdquo;</td><td>The <b>complement</b> of A: every case where A is false. A and ¬A are <b>mutually exclusive</b> (they can't both happen) and <b>exhaustive</b> (one must happen). Together they form a <b>partition</b> of all possibilities.</td></tr>
+<tr><td><b>B</b></td><td>&ldquo;B&rdquo;</td><td>The <b>evidence</b>: something you <em>can</em> observe (the assay reads positive; the report is favorable).</td></tr>
+<tr><td><b>P( · )</b></td><td>&ldquo;the probability of&rdquo;</td><td>A number from 0 (impossible) to 1 (certain).</td></tr>
+<tr><td><b>A ∩ B</b></td><td>&ldquo;A and B&rdquo;</td><td>The <b>intersection</b>: both happen together (contaminated <em>and</em> tests positive).</td></tr>
+<tr><td><b>P(B | A)</b></td><td>&ldquo;probability of B <b>given</b> A&rdquo;</td><td>The vertical bar means <b>&ldquo;given that&rdquo;</b>. Whatever is on the right of the bar is treated as known to be true. Everything on the left is still uncertain.</td></tr>
+</table>
+<div class="sig"><b>The bar is the whole story.</b> P(B | A) and P(A | B) use the same letters but are
+different numbers that answer different questions. P(positive | contaminated) = 0.95 describes the
+<em>test</em>. P(contaminated | positive) = 0.3265 describes <em>your batch</em>. Bayes' Theorem is how
+you get from the first to the second.</div>
+
+<h3>M2 · Conditional probability: what &ldquo;given&rdquo; does to the math</h3>
+<div class="eq">P(B | A) &nbsp;=&nbsp; <span class="frac"><span>P(A ∩ B)</span><span>P(A)</span></span> &nbsp;&nbsp;&nbsp;&nbsp;(requires P(A) &gt; 0)</div>
+<div class="vars"><b>What it does:</b> conditioning on A <b>shrinks the sample space</b> to only the cases
+where A is true, then asks what fraction of <em>those</em> also have B. In counts: of the 200 contaminated
+batches, 190 test positive → 190 ÷ 200 = 0.95. The denominator is no longer &ldquo;all 10,000 batches&rdquo;;
+it is &ldquo;the 200 where A is true.&rdquo;</div>
+<p>Rearranging gives the <b>multiplication rule</b> (the joint probability), which you can write either way round:</p>
+<div class="eq">P(A ∩ B) &nbsp;=&nbsp; P(B | A) · P(A) &nbsp;=&nbsp; P(A | B) · P(B)</div>
+
+<h3>M3 · Deriving Bayes' Theorem in three lines</h3>
+<table>
+<tr><th>line</th><th>statement</th><th>why it's true</th></tr>
+<tr><td>1</td><td>P(A ∩ B) = P(B | A) · P(A)</td><td>multiplication rule, conditioning on A</td></tr>
+<tr><td>2</td><td>P(A ∩ B) = P(A | B) · P(B)</td><td>multiplication rule, conditioning on B. Same event, so same probability.</td></tr>
+<tr><td>3</td><td>P(A | B) · P(B) = P(B | A) · P(A) &nbsp;⇒&nbsp; <b>P(A | B) = P(B | A) · P(A) ÷ P(B)</b></td><td>set lines 1 and 2 equal, then divide both sides by P(B) &gt; 0</td></tr>
+</table>
+<div class="tip">Bayes' Theorem is not an extra assumption. It follows directly from the definition of
+conditional probability. It is a way of <b>reversing the direction of the bar</b>.</div>
+
+<h3>M4 · Each term, defined</h3>
+
+<div class="panel">
+<p style="margin-top:0"><b style="color:var(--lynnd);font-size:1.08em">P(A): the prior probability</b></p>
+<ul>
+<li><b>Definition:</b> the probability that A is true <em>before</em> you look at the new evidence B. It is <b>unconditional</b> with respect to B: there is no bar, so nothing about B is assumed.</li>
+<li><b>Where it comes from:</b> a base rate (historical frequency), comparable cases, an earlier posterior, or a documented expert judgment.</li>
+<li><b>Constraint:</b> 0 ≤ P(A) ≤ 1. If P(A) = 0 or 1, no evidence can ever change it (the posterior stays at 0 or 1). That's why analysts avoid absolute priors.</li>
+<li><b>Bioreactor:</b> P(A) = 0.02 (2% of historical batches were contaminated).</li>
+</ul>
+</div>
+
+<div class="panel">
+<p style="margin-top:0"><b style="color:var(--lynnd);font-size:1.08em">P(¬A): the complement of the prior</b></p>
+<ul>
+<li><b>Definition:</b> the prior probability that A is <em>false</em>.</li>
+<li><b>Complement rule:</b> P(¬A) = 1 − P(A), because A and ¬A are mutually exclusive and exhaustive, so P(A) + P(¬A) = 1.</li>
+<li><b>Why it matters:</b> it is the weight on the false-alarm term. When A is rare, P(¬A) is close to 1, and even a small false-positive rate produces a lot of alarms.</li>
+<li><b>Bioreactor:</b> 1 − 0.02 = 0.98.</li>
+</ul>
+</div>
+
+<div class="panel">
+<p style="margin-top:0"><b style="color:var(--lynnd);font-size:1.08em">P(B | A): the likelihood (sensitivity, or true-positive rate)</b></p>
+<ul>
+<li><b>Definition:</b> the probability of seeing evidence B <em>if</em> A is true. It measures how well the evidence &ldquo;fires&rdquo; when the hypothesis holds.</li>
+<li><b>Where it comes from:</b> the test's validation data or specification, or the track record of the information source. It is a property of the <b>evidence source</b>, not of your particular case.</li>
+<li><b>Why it's called a &ldquo;likelihood&rdquo;:</b> it is read as a function of the hypothesis (how plausible would this evidence be under A?). It is <b>not</b> a probability distribution over A.</li>
+<li><b>Constraint:</b> P(B | A) + P(¬B | A) = 1. Its complement, P(¬B | A) = 1 − sensitivity, is the <b>false-negative rate</b>.</li>
+<li><b>Bioreactor:</b> 0.95 (false-negative rate 0.05).</li>
+</ul>
+</div>
+
+<div class="panel">
+<p style="margin-top:0"><b style="color:var(--lynnd);font-size:1.08em">P(B | ¬A): the likelihood under the alternative (false-positive rate)</b></p>
+<ul>
+<li><b>Definition:</b> the probability of seeing evidence B <em>if</em> A is false. It measures how often the evidence fires for the wrong reason.</li>
+<li><b>Related term:</b> its complement, P(¬B | ¬A) = 1 − P(B | ¬A), is the <b>specificity</b> (true-negative rate). Bioreactor specificity = 0.96.</li>
+<li><b>Common mistake:</b> P(B | A) and P(B | ¬A) do <b>not</b> need to add up to 1. They are conditioned on different things (0.95 + 0.04 = 0.99 here, which is just a coincidence).</li>
+<li><b>Bioreactor:</b> 0.04.</li>
+</ul>
+</div>
+
+<div class="panel">
+<p style="margin-top:0"><b style="color:var(--lynnd);font-size:1.08em">P(B): the marginal likelihood (the evidence, or normalizing constant)</b></p>
+<ul>
+<li><b>Definition:</b> the total probability of observing B, averaged over every way the world could be. &ldquo;Marginal&rdquo; means the hypothesis has been <em>summed out</em>.</li>
+<li><b>How you compute it, the law of total probability:</b> because A and ¬A partition the possibilities, every B case falls into exactly one of them:</li>
+</ul>
+<div class="eq">P(B) &nbsp;=&nbsp; P(B ∩ A) + P(B ∩ ¬A) &nbsp;=&nbsp; P(B | A)·P(A) &nbsp;+&nbsp; P(B | ¬A)·P(¬A)</div>
+<ul>
+<li><b>Its job:</b> to <b>normalize</b>, so the posteriors for A and ¬A add up to exactly 1. Without it you'd have the two joint probabilities (0.0190 and 0.0392), but not a probability for <em>your</em> case.</li>
+<li><b>Bioreactor:</b> 0.95·0.02 + 0.04·0.98 = 0.0190 + 0.0392 = 0.0582 (5.82% of all assays read positive).</li>
+</ul>
+</div>
+
+<div class="panel">
+<p style="margin-top:0"><b style="color:var(--lynnd);font-size:1.08em">P(A | B): the posterior probability</b></p>
+<ul>
+<li><b>Definition:</b> the probability that A is true <em>after</em> taking evidence B into account. It combines what you knew before (the prior) with how informative the evidence is (the likelihoods).</li>
+<li><b>Constraint:</b> P(A | B) + P(¬A | B) = 1. Bioreactor: 0.3265 + 0.6735 = 1.</li>
+<li><b>Diagnostic name:</b> when B is a positive test, P(A | B) is the <b>positive predictive value (PPV)</b>. The matching quantity for a negative test, P(¬A | ¬B), is the <b>negative predictive value (NPV)</b>. Bioreactor NPV = 9,408 ÷ 9,418 = 0.9989.</li>
+<li><b>Bioreactor:</b> 0.0190 ÷ 0.0582 = 0.3265.</li>
+</ul>
+</div>
+
+<h3>M5 · The same theorem in odds form: prior odds × likelihood ratio</h3>
+<p>Divide Bayes' Theorem for A by Bayes' Theorem for ¬A. P(B) cancels, leaving:</p>
+<div class="eq"><span class="frac"><span>P(A | B)</span><span>P(¬A | B)</span></span> &nbsp;=&nbsp; <span class="frac"><span>P(A)</span><span>P(¬A)</span></span> &nbsp;×&nbsp; <span class="frac"><span>P(B | A)</span><span>P(B | ¬A)</span></span></div>
+<table>
+<tr><th>term</th><th>name</th><th>definition</th><th>bioreactor</th></tr>
+<tr><td>P(A) ÷ P(¬A)</td><td><b>prior odds</b></td><td>how many A cases there are for every ¬A case before the evidence</td><td>0.02 ÷ 0.98 = 0.0204</td></tr>
+<tr><td>P(B|A) ÷ P(B|¬A)</td><td><b>likelihood ratio (LR)</b>, or Bayes factor</td><td>how many times more likely the evidence is under A than under ¬A. This is the <em>strength</em> of the evidence.</td><td>0.95 ÷ 0.04 = 23.75</td></tr>
+<tr><td>P(A|B) ÷ P(¬A|B)</td><td><b>posterior odds</b></td><td>prior odds × LR</td><td>0.0204 × 23.75 = 0.4847</td></tr>
+<tr><td>odds ÷ (1 + odds)</td><td>back to a probability</td><td>converts odds to a probability</td><td>0.4847 ÷ 1.4847 = <span class="ans">0.3265</span> ✓</td></tr>
+</table>
+<div class="sig"><b>What the likelihood ratio tells you:</b> LR &gt; 1 means the evidence <b>raises</b> the
+probability of A. LR &lt; 1 means it <b>lowers</b> it. LR = 1 (sensitivity equals false-positive rate) means
+the evidence is useless and the posterior equals the prior. A strong test (LR 23.75) still leaves you
+below 50% here because the prior odds started at about 1 to 49.</div>
+
+<h3>M6 · Limiting cases: sanity checks on any answer</h3>
+<table>
+<tr><th>if…</th><th>then the posterior…</th><th>why</th></tr>
+<tr><td>P(B | ¬A) = 0 (never a false alarm)</td><td>= 1</td><td>every alarm must be real</td></tr>
+<tr><td>P(B | A) = 0 (A never produces B)</td><td>= 0</td><td>seeing B rules A out</td></tr>
+<tr><td>P(B | A) = P(B | ¬A)</td><td>= the prior</td><td>LR = 1, so the evidence carries no information</td></tr>
+<tr><td>P(A) → 0 (very rare)</td><td>→ 0, even with a good test</td><td>false alarms from the huge ¬A group dominate (the base-rate effect)</td></tr>
+<tr><td>P(A) = 0 or 1 exactly</td><td>never moves</td><td>an absolute prior can't be updated, so avoid them</td></tr>
+</table>
+
+<h3>M7 · Sequential evidence and the independence assumption</h3>
+<p>With two pieces of evidence B₁ and B₂, update once, then use the posterior as the prior for the second update:</p>
+<div class="eq">P(A | B₁, B₂) &nbsp;=&nbsp; <span class="frac"><span>P(B₂ | A) · P(A | B₁)</span><span>P(B₂ | A)·P(A | B₁) + P(B₂ | ¬A)·P(¬A | B₁)</span></span></div>
+<div class="vars"><b>Assumption, conditional independence:</b> given the true state (A or ¬A), the two results
+don't influence each other: P(B₁, B₂ | A) = P(B₁ | A)·P(B₂ | A). Under this assumption the <b>order doesn't
+matter</b>, and in odds form you just multiply the likelihood ratios: posterior odds = prior odds × LR₁ × LR₂.
+If both tests share a flaw (same lab, same cross-reaction), this assumption fails and the sequential
+posterior <b>overstates</b> your certainty. Bioreactor: 0.0204 × 23.75 × 23.75 = 11.51 → 11.51 ÷ 12.51 = <span class="ans">0.9201</span>.</div>
+
+<h3>M8 · More than two hypotheses</h3>
+<p>If the hypotheses are A₁, A₂, …, A<sub>k</sub> (mutually exclusive and exhaustive), the denominator sums over all of them:</p>
+<div class="eq">P(A<sub>i</sub> | B) &nbsp;=&nbsp; <span class="frac"><span>P(B | A<sub>i</sub>) · P(A<sub>i</sub>)</span><span>Σ<sub>j=1…k</sub> P(B | A<sub>j</sub>) · P(A<sub>j</sub>)</span></span></div>
+<p><b>Example:</b> three production lines make 50%, 30% and 20% of all parts, with defect rates 1%, 2% and 5%.
+A part is defective. Which line did it come from?</p>
+<table>
+<tr><th>line</th><th>prior P(Aᵢ)</th><th>likelihood P(D|Aᵢ)</th><th>joint P(D|Aᵢ)·P(Aᵢ)</th><th>posterior = joint ÷ 0.021</th></tr>
+<tr><td>1</td><td>0.50</td><td>0.01</td><td>0.005</td><td class="ans">0.2381</td></tr>
+<tr><td>2</td><td>0.30</td><td>0.02</td><td>0.006</td><td class="ans">0.2857</td></tr>
+<tr><td>3</td><td>0.20</td><td>0.05</td><td>0.010</td><td class="ans">0.4762</td></tr>
+<tr><td><b>Σ</b></td><td>1.00</td><td>—</td><td><b>0.021 = P(D)</b></td><td>1.0000</td></tr>
+</table>
+<div class="tip">Line 3 makes the fewest parts but is the most likely source, because its likelihood is
+the highest. The two-hypothesis formula is just this table with k = 2. In Excel, put the joints in a
+column, then posterior = <code>=D2/SUM($D$2:$D$4)</code>.</div>
+
+<h3>M9 · One-page reference</h3>
+<table>
+<tr><th>symbol</th><th>name</th><th>one-line definition</th><th>rule it obeys</th></tr>
+<tr><td>P(A)</td><td>prior</td><td>belief in A before the evidence</td><td>0 ≤ P(A) ≤ 1</td></tr>
+<tr><td>P(¬A)</td><td>complement</td><td>belief that A is false before the evidence</td><td>= 1 − P(A)</td></tr>
+<tr><td>P(B|A)</td><td>likelihood / sensitivity</td><td>chance of the evidence if A is true</td><td>+ P(¬B|A) = 1</td></tr>
+<tr><td>P(B|¬A)</td><td>false-positive rate</td><td>chance of the evidence if A is false</td><td>= 1 − specificity</td></tr>
+<tr><td>P(A∩B)</td><td>joint probability</td><td>A and B both happen</td><td>= P(B|A)·P(A)</td></tr>
+<tr><td>P(B)</td><td>marginal likelihood / evidence</td><td>overall chance of the evidence</td><td>= Σ P(B|Aᵢ)·P(Aᵢ)</td></tr>
+<tr><td>P(A|B)</td><td>posterior / PPV</td><td>belief in A after the evidence</td><td>+ P(¬A|B) = 1</td></tr>
+<tr><td>LR</td><td>likelihood ratio / Bayes factor</td><td>strength of the evidence</td><td>= P(B|A) ÷ P(B|¬A)</td></tr>
+</table>
+
 <div class="nav2">
 <a href="../BUS322_A_Review_Hub.html">🗺 Review Hub</a>
 <a href="risk_modeling.html">Risk & EV</a><a href="decision_trees.html">🌳 Decision trees</a>
-<a href="bayesian_updating.html">Bayesian updating</a>
+<a href="#terms">📐 Term-by-term math</a>
 <a href="../interactive/module_08.html">Sensitivity & specificity</a>
 </div></div>
 <script>
