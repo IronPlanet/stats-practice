@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
-<title>BUS 322 — Risk Modeling & Expected Value</title>
+<title>BUS 322 — Risk Modeling: Expected Value & Bayesian Updating</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{--lynn:#003DA5;--lynnd:#002a73;--lynnl:#e8f0fa;--accent:#ffba08;
@@ -61,10 +61,18 @@ padding:8px 12px;font-size:.92em;cursor:pointer;font-family:inherit}
 .qopt.wrong{background:#fdeceb;border-color:#dc2f02}
 .qwhy{display:none;background:var(--lynnl);border-radius:8px;padding:8px 12px;margin-top:8px;font-size:.88em}
 .qwhy.show{display:block}
+h3{color:var(--lynnd);font-size:1.05em;margin:22px 0 8px}
+.twin{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.twin span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:9px;padding:6px 12px;font-size:.88em}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.duo>div{background:#fff;border:1px solid var(--g200);border-radius:12px;padding:12px 16px}
+.duo h3{margin-top:4px}
+.vars ul{margin:4px 0;padding-left:20px}.vars li{margin:3px 0}
 </style></head><body>
 <div class="hero"><div class="wrap" style="padding:0">
 <div class="crumb"><a href="../BUS322_A_Review_Hub.html">← Review Hub</a> · Week 2 · Thursday</div>
-<h1>Risk Modeling & Expected Value</h1><p>Wald's bombers, von Neumann's games, Raiffa's tables — refusing to pretend there's only one future, and pricing the ones there are.</p></div></div>
+<h1>Risk Modeling: Expected Value &amp; Bayesian Updating</h1><p>Two halves of one skill. <b>Expected value</b> prices every future you can list; <b>Bayes' Theorem</b> keeps the probabilities on those futures honest as new evidence arrives. Wald's bombers, Bayes's essay, Raiffa's trees.</p>
+<div class="twin"><span>📈 <b>EV</b> — weight each outcome by its probability: Σ p·V</span><span>🔄 <b>Bayes</b> — update the probability with evidence: P(A|B)</span></div></div></div>
 <div class="wrap">
 
 <h2>1 · Where it came from</h2>
@@ -80,9 +88,17 @@ companies did&rdquo; article makes the military&rsquo;s mistake.)</p>
 <em>Theory of Games and Economic Behavior</em> gave decisions-under-uncertainty their
 mathematics, and <b>Howard Raiffa</b> carried it into business schools — payoff tables,
 decision trees, and the discipline of pricing futures you can&rsquo;t predict.</p>
+<p>The other half is two centuries older. <b>Thomas Bayes</b>, an English minister, worked out how to
+reason from an observed effect back to its likely cause; his friend <b>Richard Price</b> published the essay
+in 1763, after Bayes's death, and <b>Pierre-Simon Laplace</b> turned it into a general method. In the same
+war that produced Wald's bombers, <b>Alan Turing</b> used Bayesian scoring at Bletchley Park to weigh
+evidence about Enigma settings. Raiffa and Robert Schlaifer then joined the two ideas in <em>Applied
+Statistical Decision Theory</em> (1961): <b>expected value needs probabilities, and Bayes is how you keep
+those probabilities current.</b> That pairing is the whole of this Thursday.</p>
 </div>
 
-<h2>2 · The mathematics</h2>
+<h2>2 · The mathematics — two equations, one workflow</h2>
+<h3>2a · Expected value: pricing the futures</h3>
 <div class="eq">EMV(decision) &nbsp;=&nbsp; Σ&nbsp; p<sub>j</sub> · V<sub>j</sub></div>
 <div class="vars"><b>p<sub>j</sub></b> — probability of state-of-the-world j (must sum to 1) ·
 <b>V<sub>j</sub></b> — the payoff of this decision if state j happens ·
@@ -95,7 +111,34 @@ the decision is genuinely hard — and the disagreement is information.</div>
 <div class="sig"><b>EVPI</b> — the Expected Value of Perfect Information: what a crystal ball
 would be worth. It caps what you should ever pay for research, forecasts, or consultants.</div>
 
-<h2>3 · The payoff laboratory — drag the probabilities</h2>
+<h3>2b · Bayes' Theorem: updating the probabilities</h3>
+<div class="eq">P(A | B) &nbsp;=&nbsp; <span class="frac"><span>P(B | A) · P(A)</span><span>P(B | A) · P(A) &nbsp;+&nbsp; P(B | ¬A) · P(¬A)</span></span></div>
+<div class="vars"><b>A</b> is the hypothesis (e.g., &ldquo;the project succeeds&rdquo;); <b>B</b> is the new evidence
+(e.g., &ldquo;the report is favorable&rdquo;); the bar <b>|</b> reads &ldquo;given.&rdquo;
+<ul>
+<li><b>P(A)</b> — <b>prior</b>: probability A is true <em>before</em> evidence B (base rate, history).</li>
+<li><b>P(¬A)</b> — probability A is false before B; always 1 − P(A).</li>
+<li><b>P(B | A)</b> — <b>likelihood</b>: probability evidence B appears <em>if</em> A is true (sensitivity).</li>
+<li><b>P(B | ¬A)</b> — probability evidence B appears <em>if</em> A is false (false-positive rate).</li>
+<li><b>P(B)</b> — <b>marginal likelihood</b>: how often B appears overall = the whole denominator.</li>
+<li><b>P(A | B)</b> — <b>posterior</b>: probability A is true <em>after</em> seeing B. This is your new p<sub>j</sub>.</li>
+</ul></div>
+<div class="sig"><b>Four steps, every time:</b> A. true-positive term P(B|A)·P(A) → B. false-positive term
+P(B|¬A)·P(¬A) → C. P(B) = A + B → D. posterior = A ÷ C. Full term-by-term math:
+<a href="bayesian_updating.html#terms">Bayesian updating ↗</a></div>
+
+<h3>2c · How the two connect</h3>
+<div class="duo">
+<div><h3>📈 Expected value answers</h3><p style="margin:0"><em>&ldquo;Given these probabilities, which option is worth the most on average — and what's the worst case?&rdquo;</em></p></div>
+<div><h3>🔄 Bayes answers</h3><p style="margin:0"><em>&ldquo;New information just arrived — what should the probabilities be now?&rdquo;</em></p></div>
+</div>
+<div class="tip"><b>The workflow:</b> prior p → compute EV → new evidence arrives → Bayes turns the prior
+into a posterior → recompute EV with the posterior → decide. <b>Bayes moves the probability; the
+probability moves the EV; the EV moves the decision.</b> A <a href="decision_trees.html">decision tree</a>
+draws this whole chain on one page.</div>
+
+<h2>3 · Two laboratories</h2>
+<h3>3a · Expected-value lab — drag the probabilities</h3>
 <div class="panel">
 <div class="controls">
 <label>P(hot market) = <b id="rph">0.30</b><input type="range" id="rphs" min="0" max="1" step="0.05" value="0.3"></label>
@@ -116,8 +159,30 @@ If a 10-point probability shift flips the recommendation — say that out loud i
 That&rsquo;s sensitivity analysis, and it&rsquo;s the honest analyst&rsquo;s signature.</div>
 </div>
 
+<h3>3b · Bayes lab — update the probability, watch the EV move</h3>
+<p>A project succeeds (+$2.0M) or fails (−$1.0M). A new external report comes out. Set the prior and the
+report's track record; see the posterior and the expected value for both possible reports.</p>
+<div class="panel">
+<div class="controls">
+<label>Prior P(success) = <b id="kpv">0.55</b><input type="range" id="kp" min="0.05" max="0.95" step="0.05" value="0.55"></label>
+<label>P(favorable | success) = <b id="klv">0.70</b><input type="range" id="kl" min="0.5" max="1" step="0.05" value="0.7"></label>
+<label>P(favorable | failure) = <b id="kfv">0.30</b><input type="range" id="kf" min="0" max="0.5" step="0.05" value="0.3"></label>
+</div>
+<table>
+<tr><th></th><th>P(success)</th><th>EV = p(2.0) + (1−p)(−1.0)</th><th>decision (go if EV &gt; 0)</th></tr>
+<tr><td><b>Before the report</b> (prior)</td><td class="ans" id="k0p"></td><td class="ans" id="k0e"></td><td id="k0d"></td></tr>
+<tr><td><b>Report favorable</b> (posterior)</td><td class="ans" id="k1p"></td><td class="ans" id="k1e"></td><td id="k1d"></td></tr>
+<tr><td><b>Report unfavorable</b> (posterior)</td><td class="ans" id="k2p"></td><td class="ans" id="k2e"></td><td id="k2d"></td></tr>
+</table>
+<div class="livebox" id="klive"></div>
+<div class="fitnote">Defaults: 0.55 → 0.7404 (favorable) or 0.3438 (unfavorable); EV $0.65M → $1.22M or $0.03M.
+Lower the prior to 0.50: an unfavorable report now flips the decision to <b>NO-GO</b>. Lower it to 0.30: without
+the report you'd pass, but a favorable report turns it into a <b>GO</b>. Then set the two likelihoods equal — the
+report becomes worthless and the posterior equals the prior.</div>
+</div>
+
 <h2>4 · Excel — run it in class</h2>
-<p><b>Scenario (Brightline-Boca / Cheeca style):</b> probabilities in B1:D1 (0.3, 0.5, 0.2);
+<p><b>Expected-value kata.</b> <b>Scenario (Brightline-Boca / Cheeca style):</b> probabilities in B1:D1 (0.3, 0.5, 0.2);
 payoffs for the three options in rows 2–4:</p>
 <table>
 <tr><th>cell</th><th>type this</th><th>meaning</th><th>you should see</th></tr>
@@ -137,8 +202,24 @@ but its worst case is −20, while Expand small never loses. A repeat-player cha
 the spread AND the worst case; the decision-maker chooses the appetite.</em></div>
 <div class="tip"><b>EVPI read:</b> a perfect forecast is worth 40 − 34 = $6k. Any consultant
 charging more than $6k for market certainty is charging more than certainty is worth.</div>
+<p><b>Bayes kata (second sheet):</b> labels in column A, values in column B — the 3b defaults.</p>
+<table>
+<tr><th>cell</th><th>type this</th><th>meaning</th><th>you should see</th></tr>
+<tr><td>B1:B3</td><td><code>0.55</code>, <code>0.70</code>, <code>0.30</code></td><td>prior P(A) · P(B|A) · P(B|¬A)</td><td>—</td></tr>
+<tr><td>B4</td><td><code>=B2*B1</code></td><td>Step A — true-positive term</td><td class="ans">0.3850</td></tr>
+<tr><td>B5</td><td><code>=B3*(1-B1)</code></td><td>Step B — false-positive term</td><td class="ans">0.1350</td></tr>
+<tr><td>B6</td><td><code>=B4+B5</code></td><td>Step C — P(B)</td><td class="ans">0.5200</td></tr>
+<tr><td>B7</td><td><code>=B4/B6</code></td><td>Step D — posterior P(A|B)</td><td class="ans">0.7404</td></tr>
+<tr><td>B8</td><td><code>=(1-B2)*B1/((1-B2)*B1+(1-B3)*(1-B1))</code></td><td>posterior if the report is unfavorable</td><td class="ans">0.3438</td></tr>
+<tr><td>B9</td><td><code>=B1*2+(1-B1)*-1</code></td><td>EV before the report ($M)</td><td class="ans">0.65</td></tr>
+<tr><td>B10</td><td><code>=B7*2+(1-B7)*-1</code></td><td>EV after a favorable report</td><td class="ans">1.22</td></tr>
+<tr><td>B11</td><td><code>=B8*2+(1-B8)*-1</code></td><td>EV after an unfavorable report</td><td class="ans">0.03</td></tr>
+</table>
+<div class="tip"><b>Check:</b> B6·B7 + (1−B6)·B8 must equal B1 — the posteriors, weighted by how often each
+report occurs, average back to the prior. Bayes never creates probability; it redistributes it.</div>
 
-<h2>5 · When to reach for it — and when not</h2>
+<h2>5 · When to reach for each — and when not</h2>
+<h3>Expected value</h3>
 <table>
 <tr><th>Model the risk when…</th><th>Hold off when…</th></tr>
 <tr><td>Outcomes and rough probabilities can be listed (repeatable decisions: pricing, stocking, insuring)</td>
@@ -146,18 +227,25 @@ charging more than $6k for market certainty is charging more than certainty is w
 <tr><td>The decision recurs — long-run averaging applies</td><td>One-shot, bet-the-company calls — survival beats averages; weight maximin</td></tr>
 <tr><td>You&rsquo;ll show sensitivity (flip points) alongside the answer</td><td>The table is being used to END an argument instead of INFORM it</td></tr>
 </table>
-<h2>6 · Go deeper — Thursday's two companion pages</h2>
+<h3>Bayesian updating</h3>
+<table>
+<tr><th>Update with Bayes when…</th><th>Be careful when…</th></tr>
+<tr><td>New evidence arrives with a known track record (test specs, report accuracy, pilot results)</td><td>The likelihoods come from a different population than yours</td></tr>
+<tr><td>The event is rare — exactly when intuition overrates a positive signal</td><td>Repeated evidence isn't independent (same lab, same analyst) — stacking updates overstates certainty</td></tr>
+<tr><td>A probability feeding an EV is stale and new data exists</td><td>Someone reads P(B|A) as if it were P(A|B)</td></tr>
+</table>
+<h2>6 · Full deep-dive pages</h2>
 <div class="panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
 <a href="bayesian_updating.html" style="text-decoration:none;color:inherit;border:1px solid var(--g200);border-radius:10px;padding:12px 14px;background:var(--g50)">
 <b style="color:var(--lynnd)">🔄 Bayesian updating →</b><br><span style="font-size:.9em">P(A|B) = P(B|A)·P(A) / P(B). Update a success probability when new data arrives — step by step, a 10,000-case grid, sequential updates, Excel.</span></a>
 <a href="decision_trees.html" style="text-decoration:none;color:inherit;border:1px solid var(--g200);border-radius:10px;padding:12px 14px;background:var(--g50)">
 <b style="color:var(--lynnd)">🌳 Decision trees →</b><br><span style="font-size:.9em">Map every option and outcome, fold back to the best EV, and price information (EVSI, EVPI) with Bayes inside the tree.</span></a>
 </div>
-<h2>✅ Self-check — no internet needed</h2><div class="panel"><div class="qcard"><p class="qs"><b>Q1.</b> Option A: EMV $34k, worst case −$20k. Option B: EMV $23.5k, worst case +$10k. A cash-strapped startup should notice that:</p><div class="qopts"><button class="qopt" data-q="0" data-ok="1">A. EMV assumes repeat play — a one-shot player who can't survive −20 may rationally take B</button><button class="qopt" data-q="0" data-ok="0">B. A is simply correct — EMV is higher</button><button class="qopt" data-q="0" data-ok="0">C. B is simply correct — never accept a possible loss</button><button class="qopt" data-q="0" data-ok="0">D. The options are equivalent</button></div><div class="qwhy" id="qwhy0">EMV is a long-run average; a player who can't survive the worst case can't reach the long run. Risk attitude is a business judgment, not math.</div></div><div class="qcard"><p class="qs"><b>Q2.</b> Perfect information is worth EV-with-crystal-ball ($40k) minus best EMV ($34k) = $6k. A $15k market study promising certainty is:</p><div class="qopts"><button class="qopt" data-q="1" data-ok="1">A. Overpriced — it costs more than perfect information is worth</button><button class="qopt" data-q="1" data-ok="0">B. A bargain — information is priceless</button><button class="qopt" data-q="1" data-ok="0">C. Worth it if the consultants are good</button><button class="qopt" data-q="1" data-ok="0">D. Impossible to evaluate</button></div><div class="qwhy" id="qwhy1">EVPI caps what ANY information can be worth; $15k > $6k fails the cap before you even ask how good the study is.</div></div><div class="qcard"><p class="qs"><b>Q3.</b> Studying only successful franchise owners to learn 'what works' repeats which famous error?</p><div class="qopts"><button class="qopt" data-q="2" data-ok="1">A. Wald's bombers — survivorship bias: the failures aren't in your dataset</button><button class="qopt" data-q="2" data-ok="0">B. Anscombe's quartet</button><button class="qopt" data-q="2" data-ok="0">C. The gambler's fallacy</button><button class="qopt" data-q="2" data-ok="0">D. Truncating the y-axis</button></div><div class="qwhy" id="qwhy2">The owners who did the same things and failed are the planes that didn't come back — invisible, and decisive.</div></div></div><p class="fitnote">These questions are new (pending Prof. review for the class bank).</p>
+<h2>✅ Self-check — no internet needed</h2><div class="panel"><div class="qcard"><p class="qs"><b>Q1.</b> Option A: EMV $34k, worst case −$20k. Option B: EMV $23.5k, worst case +$10k. A cash-strapped startup should notice that:</p><div class="qopts"><button class="qopt" data-q="0" data-ok="1">A. EMV assumes repeat play — a one-shot player who can't survive −20 may rationally take B</button><button class="qopt" data-q="0" data-ok="0">B. A is simply correct — EMV is higher</button><button class="qopt" data-q="0" data-ok="0">C. B is simply correct — never accept a possible loss</button><button class="qopt" data-q="0" data-ok="0">D. The options are equivalent</button></div><div class="qwhy" id="qwhy0">EMV is a long-run average; a player who can't survive the worst case can't reach the long run. Risk attitude is a business judgment, not math.</div></div><div class="qcard"><p class="qs"><b>Q2.</b> Perfect information is worth EV-with-crystal-ball ($40k) minus best EMV ($34k) = $6k. A $15k market study promising certainty is:</p><div class="qopts"><button class="qopt" data-q="1" data-ok="1">A. Overpriced — it costs more than perfect information is worth</button><button class="qopt" data-q="1" data-ok="0">B. A bargain — information is priceless</button><button class="qopt" data-q="1" data-ok="0">C. Worth it if the consultants are good</button><button class="qopt" data-q="1" data-ok="0">D. Impossible to evaluate</button></div><div class="qwhy" id="qwhy1">EVPI caps what ANY information can be worth; $15k > $6k fails the cap before you even ask how good the study is.</div></div><div class="qcard"><p class="qs"><b>Q3.</b> Studying only successful franchise owners to learn 'what works' repeats which famous error?</p><div class="qopts"><button class="qopt" data-q="2" data-ok="1">A. Wald's bombers — survivorship bias: the failures aren't in your dataset</button><button class="qopt" data-q="2" data-ok="0">B. Anscombe's quartet</button><button class="qopt" data-q="2" data-ok="0">C. The gambler's fallacy</button><button class="qopt" data-q="2" data-ok="0">D. Truncating the y-axis</button></div><div class="qwhy" id="qwhy2">The owners who did the same things and failed are the planes that didn't come back — invisible, and decisive.</div></div><div class="qcard"><p class="qs"><b>Q4.</b> A screening test catches 95% of real problems and false-alarms on 4% of clean cases. Problems occur in 2% of cases. A case tests positive. The probability it's a real problem is closest to:</p><div class="qopts"><button class="qopt" data-q="3" data-ok="0">A. 95%</button><button class="qopt" data-q="3" data-ok="0">B. 96%</button><button class="qopt" data-q="3" data-ok="1">C. 33%</button><button class="qopt" data-q="3" data-ok="0">D. 2%</button></div><div class="qwhy" id="qwhy3">0.95 × 0.02 = 0.019 true alarms; 0.04 × 0.98 = 0.0392 false alarms; 0.019 ÷ 0.0582 = 0.3265. The rare base rate means false alarms outnumber real ones two to one.</div></div><div class="qcard"><p class="qs"><b>Q5.</b> A favorable report raises a project's success probability from 0.55 to 0.74. What should happen to the expected value analysis?</p><div class="qopts"><button class="qopt" data-q="4" data-ok="1">A. Recompute EV with the posterior 0.74 — the update changes the EV, which may change the decision</button><button class="qopt" data-q="4" data-ok="0">B. Nothing — EV and Bayes are separate topics</button><button class="qopt" data-q="4" data-ok="0">C. Average 0.55 and 0.74 and use that</button><button class="qopt" data-q="4" data-ok="0">D. Use the likelihood 0.70 as the new probability</button></div><div class="qwhy" id="qwhy4">The posterior replaces the prior as p in Σ p·V. That chain — evidence → posterior → EV → decision — is the point of pairing the two tools.</div></div></div><p class="fitnote">These questions are new (pending Prof. review for the class bank).</p>
 <div class="nav2">
 <a href="../BUS322_A_Review_Hub.html">🗺 Review Hub</a>
 <a href="eda.html">EDA</a><a href="data_mining.html">Data Mining</a>
-<a href="data_visualization.html">Data Viz</a><a href="risk_modeling.html">Risk & EV</a><a href="bayesian_updating.html">Bayesian updating</a><a href="decision_trees.html">🌳 Decision trees</a>
+<a href="data_visualization.html">Data Viz</a><a href="risk_modeling.html">Risk: EV & Bayes</a><a href="bayesian_updating.html">Bayesian updating</a><a href="decision_trees.html">🌳 Decision trees</a>
 <a href="dist_chooser.html">🧭 Distribution chooser</a>
 </div></div>
 <script>
@@ -191,6 +279,23 @@ function updR(){
  ragree.style.color=(w==="Expand small")?"#7ee787":"#e3b341";
 }
 [rphs,rpws].forEach(e=>e.addEventListener("input",updR));updR();
+
+function updK(){
+ const p=+kp.value,l=+kl.value,f=+kf.value;
+ kpv.textContent=p.toFixed(2);klv.textContent=l.toFixed(2);kfv.textContent=f.toFixed(2);
+ const a=l*p,b=f*(1-p),c=a+b,p1=a/c,a2=(1-l)*p,b2=(1-f)*(1-p),p2=a2/(a2+b2);
+ const ev=q=>2*q-(1-q),dec=e=>e>0?'<b style="color:#2d7d46">GO</b>':'<b style="color:#dc2f02">NO-GO</b>';
+ [[p,"k0"],[p1,"k1"],[p2,"k2"]].forEach(([q,id])=>{
+  document.getElementById(id+"p").textContent=q.toFixed(4);
+  document.getElementById(id+"e").textContent="$"+ev(q).toFixed(2)+"M";
+  document.getElementById(id+"d").innerHTML=dec(ev(q))});
+ klive.innerHTML=`<span class="lab">A  P(fav|S)·P(S)  = </span>${l.toFixed(2)} × ${p.toFixed(2)} = <b>${a.toFixed(4)}</b><br>`+
+ `<span class="lab">B  P(fav|F)·P(F)  = </span>${f.toFixed(2)} × ${(1-p).toFixed(2)} = <b>${b.toFixed(4)}</b><br>`+
+ `<span class="lab">C  P(fav)         = </span>${a.toFixed(4)} + ${b.toFixed(4)} = <b>${c.toFixed(4)}</b><br>`+
+ `<span class="lab">D  P(S|fav)       = </span>${a.toFixed(4)} ÷ ${c.toFixed(4)} = <b style="color:#ffba08">${p1.toFixed(4)}</b>`+
+ `<span class="lab">  → EV ${ev(p).toFixed(2)} becomes ${ev(p1).toFixed(2)} ($M)</span>`;
+}
+[kp,kl,kf].forEach(e=>e.addEventListener("input",updK));updK();
 
 document.querySelectorAll(".qopt").forEach(b=>b.addEventListener("click",()=>{
  const q=b.dataset.q;
