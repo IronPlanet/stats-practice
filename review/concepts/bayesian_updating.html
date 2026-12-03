@@ -112,10 +112,44 @@ not — not when the thing you're testing for is rare.</p>
 <h2>2 · The mathematics</h2>
 <div class="eq">P(A | B) &nbsp;=&nbsp; <span class="frac"><span>P(B | A) · P(A)</span><span>P(B)</span></span></div>
 <div class="vars">
-<b>P(A)</b> — the <b>prior</b>: what you believed before the new evidence ·
-<b>P(B | A)</b> — the <b>likelihood</b>: how probable this evidence is <em>if</em> A is true ·
-<b>P(B)</b> — the <b>marginal likelihood</b> (the evidence): how often this evidence shows up at all ·
-<b>P(A | B)</b> — the <b>posterior</b>: your updated belief, given the evidence.</div>
+<p style="margin:4px 0 8px"><b>First, the two letters.</b> <b>A</b> is the <b>hypothesis</b>, something that is true or false but you can't see directly (e.g., &ldquo;the batch is contaminated&rdquo;). <b>B</b> is the <b>evidence</b>, something you can observe (e.g., &ldquo;the test came back positive&rdquo;). The vertical bar <b>|</b> is read &ldquo;<b>given</b>&rdquo;: whatever is to the right of the bar is treated as already known to be true.</p>
+<ul style="margin:0;padding-left:20px">
+<li><b>P(A)</b> — the <b>prior probability of A</b>.
+ <ul>
+ <li>Read aloud: &ldquo;the probability of A.&rdquo;</li>
+ <li>Meaning: how likely A is to be true <em>before</em> you see evidence B. There is no bar, so nothing about B is assumed.</li>
+ <li>Source: a base rate, historical data, or comparable cases. Example: 2% of past batches were contaminated, so P(A) = 0.02.</li>
+ </ul></li>
+<li><b>P(¬A)</b> — the <b>prior probability that A is false</b>.
+ <ul>
+ <li>Read aloud: &ldquo;the probability of not A.&rdquo;</li>
+ <li>Meaning: how likely A is to be false before you see B. It always equals 1 − P(A). Example: 1 − 0.02 = 0.98.</li>
+ </ul></li>
+<li><b>P(B | A)</b> — the <b>likelihood of B given A</b>, also called the <b>sensitivity</b> or true-positive rate.
+ <ul>
+ <li>Read aloud: &ldquo;the probability of B given A.&rdquo;</li>
+ <li>Meaning: <em>if</em> A is true, the probability that evidence B shows up. Example: if a batch really is contaminated, the probability the test reads positive = 0.95.</li>
+ <li>It describes the <b>evidence source</b> (the test or report), not your particular case.</li>
+ </ul></li>
+<li><b>P(B | ¬A)</b> — the <b>likelihood of B given not A</b>, also called the <b>false-positive rate</b>.
+ <ul>
+ <li>Read aloud: &ldquo;the probability of B given not A.&rdquo;</li>
+ <li>Meaning: <em>if</em> A is false, the probability that evidence B shows up anyway. Example: if a batch is clean, the probability the test still reads positive = 0.04.</li>
+ </ul></li>
+<li><b>P(B)</b> — the <b>marginal likelihood of B</b>, also called the <b>total probability of the evidence</b>.
+ <ul>
+ <li>Read aloud: &ldquo;the probability of B.&rdquo;</li>
+ <li>Meaning: how often evidence B shows up <em>overall</em>, counting both the cases where A is true and the cases where A is false.</li>
+ <li>Formula: P(B) = P(B | A)·P(A) + P(B | ¬A)·P(¬A). Example: 0.95 × 0.02 + 0.04 × 0.98 = 0.0582, so 5.82% of all tests read positive.</li>
+ <li>Its role: it is the denominator that makes the posteriors for A and ¬A add up to 1.</li>
+ </ul></li>
+<li><b>P(A | B)</b> — the <b>posterior probability of A given B</b>, the answer you are solving for.
+ <ul>
+ <li>Read aloud: &ldquo;the probability of A given B.&rdquo;</li>
+ <li>Meaning: how likely A is to be true <em>after</em> you have seen evidence B. It combines the prior with how informative the evidence is. Example: given a positive test, the probability the batch is contaminated = 0.3265.</li>
+ <li>Caution: P(A | B) and P(B | A) use the same letters but are different numbers. 0.95 describes the test; 0.3265 describes your batch.</li>
+ </ul></li>
+</ul></div>
 <p>The denominator is where everyone slips. P(B) has to count <b>every</b> way the evidence can
 happen — when A is true <em>and</em> when it is not (¬A, &ldquo;not A&rdquo;). That gives the
 expanded form you will actually compute:</p>
